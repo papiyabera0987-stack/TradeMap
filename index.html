@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeMap - Crypto + Indian Heatmap</title>
+<style>
+body{background:#0d1117;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
+h1{color:#00ff88}
+.top{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.card{background:#161b22;padding:15px;border-radius:12px;width:300px}
+.heat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.box{padding:15px;border-radius:8px;font-weight:bold}
+.green{background:#0a7a42}
+.light-green{background:#2e9e5b}
+.red{background:#a11d2e}
+.light-red{background:#c94a4a}
+</style>
+</head>
+<body>
+<h1>🔥 TradeMap</h1>
+<p>Indian Market + Crypto Live Heatmap</p>
+<div class="top">
+<div class="card">
+<h2>🇮🇳 Indian Market</h2>
+<div class="heat">
+<div class="box green">RELIANCE<br>+1.8%</div>
+<div class="box red">TCS<br>-1.2%</div>
+<div class="box light-green">HDFC BANK<br>+0.6%</div>
+<div class="box light-red">INFY<br>-0.4%</div>
+<div class="box green">TATA MOTORS<br>+2.5%</div>
+<div class="box red">ADANI<br>-2.1%</div>
+</div>
+</div>
+<div class="card">
+<h2>₿ Crypto Market</h2>
+<div class="heat" id="crypto"><div class="box">Loading...</div></div>
+</div>
+</div>
+<script>
+async function loadCrypto(){
+try{
+let res = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana,dogecoin,ripple,cardano&order=market_cap_desc&per_page=6&page=1&sparkline=false&price_change_percentage=24h");
+let data = await res.json();
+let html = "";
+data.forEach(c=>{
+let change = c.price_change_percentage_24h.toFixed(2);
+let cls = change >= 0 ? (change > 2 ? "green" : "light-green") : (change < -2 ? "red" : "light-red");
+html += `<div class="box ${cls}">${c.symbol.toUpperCase()}<br>${change}%</div>`;
+});
+document.getElementById("crypto").innerHTML = html;
+}catch(e){ document.getElementById("crypto").innerHTML = "API Limit"; }
+}
+loadCrypto();
+</script>
+</body>
+</html>

@@ -1,57 +1,74 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TradeMap - Crypto + Indian Heatmap</title>
-<style>
-body{background:#0d1117;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
-h1{color:#00ff88}
-.top{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.card{background:#161b22;padding:15px;border-radius:12px;width:300px}
-.heat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.box{padding:15px;border-radius:8px;font-weight:bold}
-.green{background:#0a7a42}
-.light-green{background:#2e9e5b}
-.red{background:#a11d2e}
-.light-red{background:#c94a4a}
-</style>
-</head>
-<body>
-<h1>🔥 TradeMap</h1>
-<p>Indian Market + Crypto Live Heatmap</p>
-<div class="top">
-<div class="card">
-<h2>🇮🇳 Indian Market</h2>
-<div class="heat">
-<div class="box green">RELIANCE<br>+1.8%</div>
-<div class="box red">TCS<br>-1.2%</div>
-<div class="box light-green">HDFC BANK<br>+0.6%</div>
-<div class="box light-red">INFY<br>-0.4%</div>
-<div class="box green">TATA MOTORS<br>+2.5%</div>
-<div class="box red">ADANI<br>-2.1%</div>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeMap Ultimate - Free Trading Terminal</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0d1117;color:#fff}
+header{padding:12px;display:flex;justify-content:space-between;background:#131722;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:20px;color:#2962ff}.logo span{color:#00ff88}
+.btn{background:#1e222d;color:#fff;border:1px solid #333;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn.active{background:#2962ff}
+.tabs{display:flex;gap:5px;padding:10px}.tab{flex:1;padding:12px;background:#1e222d;border:none;color:#fff;border-radius:10px;font-weight:800;cursor:pointer}.tab.active{background:#2962ff}
+.card{background:#131722;margin:10px;border-radius:12px;padding:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 4px;text-align:center;border-bottom:1px solid #222}th{color:#888;font-size:11px}
+.call{color:#00ff88}.put{color:#ff5252}.atm{background:#2962ff!important;color:#fff;font-weight:900}
+.buy{background:#00c853;border:none;color:#fff;padding:8px 12px;border-radius:6px;font-weight:800;cursor:pointer}
+</style></head><body>
+<header><div class="logo">Trade<span>Map</span> ULTIMATE</div><div>Balance: <b id="bal">$100,000</b> | <span id="pos">Positions: 0</span></div></header>
+
+<div style="padding:10px;display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn active" onclick="loadTV('BINANCE:BTCUSDT',this)">BTC</button>
+<button class="btn" onclick="loadTV('BINANCE:ETHUSDT',this)">ETH</button>
+<button class="btn" onclick="loadTV('BINANCE:SOLUSDT',this)">SOL</button>
+<button class="btn" onclick="loadTV('NSE:NIFTY',this)">NIFTY</button>
+<button class="btn" onclick="loadTV('NSE:BANKNIFTY',this)">BANKNIFTY</button>
+<button class="btn" onclick="loadTV('NSE:RELIANCE',this)">RELIANCE</button>
+<button class="btn" onclick="loadTV('NSE:TCS',this)">TCS</button>
 </div>
+
+<div style="height:520px" id="tvchart"></div>
+<p style="padding:0 12px;color:#888;font-size:12px">Use Search on chart for any stock / crypto. Use Indicators (fx) and Drawing Tools on left side. Timeframes: 1m 5m 15m 30m 1H 4H 1D 1W available on top of chart.</p>
+
+<div class="tabs">
+<button class="tab active" id="tabOpt" onclick="show('opt',this)">OPTIONS CHAIN - LIVE</button>
+<button class="tab" onclick="show('heat',this)">HEATMAP</button>
+<button class="tab" onclick="show('port',this)">MY PORTFOLIO</button>
 </div>
-<div class="card">
-<h2>₿ Crypto Market</h2>
-<div class="heat" id="crypto"><div class="box">Loading...</div></div>
+
+<div id="opt" class="card">
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn active" onclick="setUnder('NIFTY',26000,this)">NIFTY</button><button class="btn" onclick="setUnder('BANKNIFTY',58000,this)">BANKNIFTY</button><button class="btn" onclick="setUnder('BTC',97000,this)">BTC OPTIONS</button></div>
+<p style="margin:10px 0;color:#aaa;font-size:13px">Live Underlying Price: <b id="underPrice" style="color:#fff;font-size:16px">Loading...</b> | Lot: 25 | Expiry: Today | Live Update: Every 30 Sec</p>
+<table><tr><th>CALL BUY</th><th>CE PREMIUM</th><th>STRIKE PRICE</th><th>PE PREMIUM</th><th>PUT BUY</th></tr><tbody id="chain"></tbody></table>
+<p style="font-size:11px;color:#666;margin-top:8px">Paper Trading Only. Premium is calculated from live underlying price for practice. No real money.</p>
 </div>
+
+<div id="heat" class="card" style="display:none"><h3>HEATMAP - NIFTY 50</h3><div id="heatbox" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px"></div>
+<div style="margin-top:12px;background:#fff;border-radius:10px;overflow:hidden"><script src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>{"exchanges":[],"dataSource":"NIFTY50","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"en","symbolUrl":"","colorTheme":"dark","hasTopBar":false,"isDataSetEnabled":false,"isZoomEnabled":true,"hasSymbolTooltip":true,"width":"100%","height":400}</script></div>
 </div>
+
+<div id="port" class="card" style="display:none"><h3>MY PAPER PORTFOLIO</h3><div id="portList"></div><p>Balance: <b id="bal2"></b></p><button onclick="resetAll()" style="background:none;border:none;color:#888;text-decoration:underline;margin-top:10px">Reset Account</button></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-async function loadCrypto(){
-try{
-let res = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana,dogecoin,ripple,cardano&order=market_cap_desc&per_page=6&page=1&sparkline=false&price_change_percentage=24h");
-let data = await res.json();
-let html = "";
-data.forEach(c=>{
-let change = c.price_change_percentage_24h.toFixed(2);
-let cls = change >= 0 ? (change > 2 ? "green" : "light-green") : (change < -2 ? "red" : "light-red");
-html += `<div class="box ${cls}">${c.symbol.toUpperCase()}<br>${change}%</div>`;
-});
-document.getElementById("crypto").innerHTML = html;
-}catch(e){ document.getElementById("crypto").innerHTML = "API Limit"; }
-}
-loadCrypto();
-</script>
-</body>
-</html>
+let bal=parseFloat(localStorage.getItem('tm3_bal')||100000);
+let positions=JSON.parse(localStorage.getItem('tm3_pos')||'[]');
+let under='NIFTY', underPrice=26000;
+function loadTV(sym,el){ if(el){document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+new TradingView.widget({"autosize":true,"symbol":sym,"interval":"15","timezone":"Asia/Kolkata","theme":"dark","style":"1","locale":"en","enable_publishing":false,"withdateranges":true,"hide_side_toolbar":false,"allow_symbol_change":true,"details":true,"hotlist":true,"calendar":true,"studies":["RSI@tv-basicstudies","MACD@tv-basicstudies"],"container_id":"tvchart"}); }
+loadTV('BINANCE:BTCUSDT');
+function show(id,el){['opt','heat','port'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active'); if(id=='heat') loadHeat(); if(id=='port') loadPort();}
+async function fetchPrice(){ try{ if(under=='BTC'){let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');let d=await r.json();underPrice=parseFloat(d.price);} else {let r=await fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI');let d=await r.json();underPrice=d.chart.result[0].meta.regularMarketPrice||26000; if(under=='BANKNIFTY') underPrice=underPrice*2.2; } }catch(e){} document.getElementById('underPrice').innerText=underPrice.toLocaleString('en-US'); buildChain(); }
+function setUnder(u,p,el){under=u;underPrice=p;document.querySelectorAll('#opt .btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');fetchPrice();}
+function buildChain(){ let step=under=='BTC'?1000:under=='BANKNIFTY'?100:50; let atm=Math.round(underPrice/step)*step; let html=''; for(let i=-4;i<=4;i++){let strike=atm+i*step; let dist=Math.abs(underPrice-strike); let ce,pe; if(i<0){ce=120+dist*0.3;pe=12+Math.random()*8} else if(i>0){pe=120+dist*0.3;ce=12+Math.random()*8} else {ce=95;pe=95}
+html+=`<tr class="${i==0?'atm':''}"><td><button class="buy" onclick="buyOpt('${under} ${strike} CE',${ce.toFixed(1)})">BUY</button></td><td class="call">${ce.toFixed(1)}</td><td><b>${strike}</b></td><td class="put">${pe.toFixed(1)}</td><td><button class="buy" onclick="buyOpt('${under} ${strike} PE',${pe.toFixed(1)})">BUY</button></td></tr>`; } document.getElementById('chain').innerHTML=html; }
+function buyOpt(name,prem){ let cost=prem*25; if(cost>bal) return alert('Low Balance!'); bal-=cost; positions.push({name,prem,cost}); localStorage.setItem('tm3_bal',bal); localStorage.setItem('tm3_pos',JSON.stringify(positions)); updateBal(); alert('Bought '+name+' @ '+prem+' | Cost '+cost.toFixed(0)); }
+function loadHeat(){ let s=[['RELIANCE',2.4],['TCS',-1.2],['HDFC',1.8],['INFY',-0.8],['ICICI',3.1],['SBIN',-2.0],['TATA',4.5],['ADANI',-3.2],['TITAN',1.1]]; document.getElementById('heatbox').innerHTML=s.map(x=>`<div style="background:${x[1]>=0?'#0a5c36':'#7a1a1a'};padding:14px;text-align:center;border-radius:8px;font-weight:800">${x[0]}<br>${x[1]}%</div>`).join(''); }
+function loadPort(){ document.getElementById('portList').innerHTML=positions.length?positions.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222"><b>${p.name}</b><span>${p.prem} <button onclick="sellPos(${i})" style="background:#ff1744;border:none;color:#fff;padding:5px 10px;border-radius:6px">SELL</button></span></div>`).join(''):'<p style="color:#888">No positions yet. Buy from Options Chain.</p>'; }
+function sellPos(i){ let p=positions[i]; bal+=p.cost + (Math.random()*40-10); positions.splice(i,1); localStorage.setItem('tm3_bal',bal); localStorage.setItem('tm3_pos',JSON.stringify(positions)); updateBal(); loadPort(); }
+function updateBal(){ document.getElementById('bal').innerText='$'+Math.floor(bal).toLocaleString('en-US'); document.getElementById('bal2').innerText='$'+Math.floor(bal).toLocaleString('en-US'); document.getElementById('pos').innerText='Positions: '+positions.length; }
+function resetAll(){bal=100000;positions=[];localStorage.setItem('tm3_bal',bal);localStorage.setItem('tm3_pos','[]');updateBal();loadPort();alert('Account Reset Done');}
+updateBal();fetchPrice();setInterval(fetchPrice,30000);
+</script></body></html>
+
+
+
+
+

@@ -1,74 +1,104 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TradeMap Ultimate - Free Trading Terminal</title>
+<title>TradeMap - Indian + Crypto Free Terminal</title>
 <style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0d1117;color:#fff}
-header{padding:12px;display:flex;justify-content:space-between;background:#131722;position:sticky;top:0;z-index:10}
-.logo{font-weight:900;font-size:20px;color:#2962ff}.logo span{color:#00ff88}
-.btn{background:#1e222d;color:#fff;border:1px solid #333;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer}
-.btn.active{background:#2962ff}
-.tabs{display:flex;gap:5px;padding:10px}.tab{flex:1;padding:12px;background:#1e222d;border:none;color:#fff;border-radius:10px;font-weight:800;cursor:pointer}.tab.active{background:#2962ff}
+header{padding:12px;background:#131722;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:8px}
+.logo{font-weight:900;font-size:22px;color:#2962ff}.logo span{color:#00ff88}
+.balBox{background:#1e222d;padding:8px 12px;border-radius:8px;font-size:13px}
+.btn{background:#1e222d;color:#fff;border:1px solid #333;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn.active{background:#2962ff;border-color:#2962ff}
+.mkt{display:flex;gap:5px;padding:10px}.mkt button{flex:1;padding:13px;border:none;border-radius:10px;font-weight:900;cursor:pointer;background:#1e222d;color:#fff}.mkt button.active{background:#00c853;color:#000}
+.tabs{display:flex;gap:5px;padding:10px}.tab{flex:1;padding:13px;background:#1e222d;border:none;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px}.tab.active{background:#2962ff}
 .card{background:#131722;margin:10px;border-radius:12px;padding:14px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 4px;text-align:center;border-bottom:1px solid #222}th{color:#888;font-size:11px}
 .call{color:#00ff88}.put{color:#ff5252}.atm{background:#2962ff!important;color:#fff;font-weight:900}
-.buy{background:#00c853;border:none;color:#fff;padding:8px 12px;border-radius:6px;font-weight:800;cursor:pointer}
+.buy{background:#00c853;border:none;color:#fff;padding:8px 10px;border-radius:6px;font-weight:800;cursor:pointer}
+.sellBtn{background:#ff1744;border:none;color:#fff;padding:6px 10px;border-radius:6px;font-weight:700}
+select,input{background:#0d1117;color:#fff;border:1px solid #333;padding:10px;border-radius:8px;width:100%;margin:5px 0}
 </style></head><body>
-<header><div class="logo">Trade<span>Map</span> ULTIMATE</div><div>Balance: <b id="bal">$100,000</b> | <span id="pos">Positions: 0</span></div></header>
+<header><div class="logo">Trade<span>Map</span> <span style="font-size:11px;color:#888">INDIAN + CRYPTO - 100% FREE</span></div><div class="balBox">Balance: <b id="bal" style="color:#00ff88">Rs 1,00,000</b> | <span id="pos">Positions: 0</span></div></header>
 
-<div style="padding:10px;display:flex;gap:6px;flex-wrap:wrap">
-<button class="btn active" onclick="loadTV('BINANCE:BTCUSDT',this)">BTC</button>
-<button class="btn" onclick="loadTV('BINANCE:ETHUSDT',this)">ETH</button>
-<button class="btn" onclick="loadTV('BINANCE:SOLUSDT',this)">SOL</button>
-<button class="btn" onclick="loadTV('NSE:NIFTY',this)">NIFTY</button>
-<button class="btn" onclick="loadTV('NSE:BANKNIFTY',this)">BANKNIFTY</button>
-<button class="btn" onclick="loadTV('NSE:RELIANCE',this)">RELIANCE</button>
-<button class="btn" onclick="loadTV('NSE:TCS',this)">TCS</button>
+<div class="mkt">
+<button id="mktInd" class="active" onclick="switchMarket('IND')">🇮🇳 INDIAN MARKET</button>
+<button id="mktCry" onclick="switchMarket('CRYPTO')">₿ CRYPTO MARKET</button>
 </div>
 
-<div style="height:520px" id="tvchart"></div>
-<p style="padding:0 12px;color:#888;font-size:12px">Use Search on chart for any stock / crypto. Use Indicators (fx) and Drawing Tools on left side. Timeframes: 1m 5m 15m 30m 1H 4H 1D 1W available on top of chart.</p>
+<div id="indBtns" style="padding:0 10px;display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn active" onclick="loadTV('NSE:NIFTY',this)">NIFTY 50</button>
+<button class="btn" onclick="loadTV('NSE:BANKNIFTY',this)">BANKNIFTY</button>
+<button class="btn" onclick="loadTV('BSE:SENSEX',this)">SENSEX</button>
+<button class="btn" onclick="loadTV('NSE:FINNIFTY',this)">FINNIFTY</button>
+<button class="btn" onclick="loadTV('NSE:RELIANCE',this)">RELIANCE</button>
+<button class="btn" onclick="loadTV('NSE:TCS',this)">TCS</button>
+<button class="btn" onclick="loadTV('NSE:HDFCBANK',this)">HDFC BANK</button>
+<button class="btn" onclick="loadTV('NSE:INFY',this)">INFY</button>
+</div>
+<div id="cryBtns" style="padding:0 10px;display:none;gap:6px;flex-wrap:wrap">
+<button class="btn active" onclick="loadTV('BINANCE:BTCUSDT',this)">BTC / USDT</button>
+<button class="btn" onclick="loadTV('BINANCE:ETHUSDT',this)">ETH / USDT</button>
+<button class="btn" onclick="loadTV('BINANCE:SOLUSDT',this)">SOL / USDT</button>
+<button class="btn" onclick="loadTV('BINANCE:DOGEUSDT',this)">DOGE / USDT</button>
+<button class="btn" onclick="loadTV('BINANCE:XRPUSDT',this)">XRP / USDT</button>
+<button class="btn" onclick="loadTV('BINANCE:BNBUSDT',this)">BNB / USDT</button>
+<button class="btn" onclick="loadTV('BINANCE:ADAUSDT',this)">ADA / USDT</button>
+</div>
+
+<div style="height:550px;margin-top:10px" id="tvchart"></div>
+<p style="padding:0 12px;color:#888;font-size:12px">TradingView Chart - Search any stock / crypto, Indicators (fx), Drawing Tools, Timeframes 1m 5m 15m 1H 1D. 100% Free.</p>
 
 <div class="tabs">
-<button class="tab active" id="tabOpt" onclick="show('opt',this)">OPTIONS CHAIN - LIVE</button>
-<button class="tab" onclick="show('heat',this)">HEATMAP</button>
+<button class="tab active" onclick="show('opt',this)">OPTIONS CHAIN</button>
+<button class="tab" onclick="show('trade',this)">PAPER TRADING</button>
 <button class="tab" onclick="show('port',this)">MY PORTFOLIO</button>
 </div>
 
 <div id="opt" class="card">
-<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn active" onclick="setUnder('NIFTY',26000,this)">NIFTY</button><button class="btn" onclick="setUnder('BANKNIFTY',58000,this)">BANKNIFTY</button><button class="btn" onclick="setUnder('BTC',97000,this)">BTC OPTIONS</button></div>
-<p style="margin:10px 0;color:#aaa;font-size:13px">Live Underlying Price: <b id="underPrice" style="color:#fff;font-size:16px">Loading...</b> | Lot: 25 | Expiry: Today | Live Update: Every 30 Sec</p>
-<table><tr><th>CALL BUY</th><th>CE PREMIUM</th><th>STRIKE PRICE</th><th>PE PREMIUM</th><th>PUT BUY</th></tr><tbody id="chain"></tbody></table>
-<p style="font-size:11px;color:#666;margin-top:8px">Paper Trading Only. Premium is calculated from live underlying price for practice. No real money.</p>
+<div id="optInd" style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn active" onclick="setUnder('NIFTY',50,25,24500,this)">NIFTY</button>
+<button class="btn" onclick="setUnder('BANKNIFTY',100,15,52000,this)">BANKNIFTY</button>
+<button class="btn" onclick="setUnder('FINNIFTY',50,40,26000,this)">FINNIFTY</button>
+<button class="btn" onclick="setUnder('SENSEX',100,10,80000,this)">SENSEX</button>
+</div>
+<div id="optCry" style="display:none;gap:6px;flex-wrap:wrap">
+<button class="btn active" onclick="setUnder('BTC',1000,0.01,97000,this)">BTC OPTIONS</button>
+<button class="btn" onclick="setUnder('ETH',100,0.1,3400,this)">ETH OPTIONS</button>
+<button class="btn" onclick="setUnder('SOL',10,1,210,this)">SOL OPTIONS</button>
+</div>
+<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><div>Lots / Qty: <input id="lots" type="number" value="1" min="1" style="width:90px"></div><button class="btn" onclick="fetchPrice()" style="background:#00c853">Refresh Live Price</button></div>
+<p style="margin:12px 0;color:#aaa">Live Underlying: <b id="underPrice" style="color:#fff;font-size:18px">Loading...</b> | <span id="underName">NIFTY</span> | Lot: <b id="lotTxt">25</b></p>
+<table><tr><th>CALL</th><th>CE LTP</th><th>STRIKE</th><th>PE LTP</th><th>PUT</th></tr><tbody id="chain"></tbody></table>
+<p style="font-size:11px;color:#666;margin-top:8px">Paper Trading Only. No Real Money. Indian Market: 9:15 AM - 3:30 PM IST. Crypto: 24x7 Live.</p>
 </div>
 
-<div id="heat" class="card" style="display:none"><h3>HEATMAP - NIFTY 50</h3><div id="heatbox" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px"></div>
-<div style="margin-top:12px;background:#fff;border-radius:10px;overflow:hidden"><script src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>{"exchanges":[],"dataSource":"NIFTY50","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"en","symbolUrl":"","colorTheme":"dark","hasTopBar":false,"isDataSetEnabled":false,"isZoomEnabled":true,"hasSymbolTooltip":true,"width":"100%","height":400}</script></div>
-</div>
+<div id="trade" class="card" style="display:none"><h3>PAPER TRADING</h3>
+<p style="color:#aaa;font-size:13px;margin:8px 0">Select Market above, then buy here with virtual money.</p>
+<select id="stockSel"><option value="NIFTY">NIFTY</option><option value="RELIANCE">RELIANCE</option><option value="TCS">TCS</option><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option><option value="DOGE">DOGE</option></select>
+<input id="qty" type="number" value="1" placeholder="Quantity">
+<button class="btn" style="background:#00c853;width:100%;padding:13px" onclick="buyStock()">BUY - PAPER TRADE</button><div id="stockList" style="margin-top:12px"></div></div>
 
-<div id="port" class="card" style="display:none"><h3>MY PAPER PORTFOLIO</h3><div id="portList"></div><p>Balance: <b id="bal2"></b></p><button onclick="resetAll()" style="background:none;border:none;color:#888;text-decoration:underline;margin-top:10px">Reset Account</button></div>
+<div id="port" class="card" style="display:none"><h3>MY PORTFOLIO</h3><div id="portList"></div><p style="margin-top:10px">Balance: <b id="bal2"></b></p><button onclick="resetAll()" style="background:none;border:none;color:#888;text-decoration:underline;margin-top:10px">Reset Account to Rs 1,00,000</button></div>
 
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-let bal=parseFloat(localStorage.getItem('tm3_bal')||100000);
-let positions=JSON.parse(localStorage.getItem('tm3_pos')||'[]');
-let under='NIFTY', underPrice=26000;
-function loadTV(sym,el){ if(el){document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+let bal=parseFloat(localStorage.getItem('tm_both_bal')||100000);
+let positions=JSON.parse(localStorage.getItem('tm_both_pos')||'[]');
+let market='IND', under='NIFTY', underPrice=24500, step=50, lot=25;
+function switchMarket(m){market=m;document.getElementById('mktInd').classList.toggle('active',m=='IND');document.getElementById('mktCry').classList.toggle('active',m=='CRYPTO');document.getElementById('indBtns').style.display=m=='IND'?'flex':'none';document.getElementById('cryBtns').style.display=m=='CRYPTO'?'flex':'none';document.getElementById('optInd').style.display=m=='IND'?'flex':'none';document.getElementById('optCry').style.display=m=='CRYPTO'?'flex':'none'; if(m=='IND'){loadTV('NSE:NIFTY');setUnder('NIFTY',50,25,24500,document.querySelector('#optInd .btn'))} else {loadTV('BINANCE:BTCUSDT');setUnder('BTC',1000,0.01,97000,document.querySelector('#optCry .btn'))}}
+function loadTV(sym,el){ if(el){let p=el.parentElement; p.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
 new TradingView.widget({"autosize":true,"symbol":sym,"interval":"15","timezone":"Asia/Kolkata","theme":"dark","style":"1","locale":"en","enable_publishing":false,"withdateranges":true,"hide_side_toolbar":false,"allow_symbol_change":true,"details":true,"hotlist":true,"calendar":true,"studies":["RSI@tv-basicstudies","MACD@tv-basicstudies"],"container_id":"tvchart"}); }
-loadTV('BINANCE:BTCUSDT');
-function show(id,el){['opt','heat','port'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active'); if(id=='heat') loadHeat(); if(id=='port') loadPort();}
-async function fetchPrice(){ try{ if(under=='BTC'){let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');let d=await r.json();underPrice=parseFloat(d.price);} else {let r=await fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI');let d=await r.json();underPrice=d.chart.result[0].meta.regularMarketPrice||26000; if(under=='BANKNIFTY') underPrice=underPrice*2.2; } }catch(e){} document.getElementById('underPrice').innerText=underPrice.toLocaleString('en-US'); buildChain(); }
-function setUnder(u,p,el){under=u;underPrice=p;document.querySelectorAll('#opt .btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');fetchPrice();}
-function buildChain(){ let step=under=='BTC'?1000:under=='BANKNIFTY'?100:50; let atm=Math.round(underPrice/step)*step; let html=''; for(let i=-4;i<=4;i++){let strike=atm+i*step; let dist=Math.abs(underPrice-strike); let ce,pe; if(i<0){ce=120+dist*0.3;pe=12+Math.random()*8} else if(i>0){pe=120+dist*0.3;ce=12+Math.random()*8} else {ce=95;pe=95}
-html+=`<tr class="${i==0?'atm':''}"><td><button class="buy" onclick="buyOpt('${under} ${strike} CE',${ce.toFixed(1)})">BUY</button></td><td class="call">${ce.toFixed(1)}</td><td><b>${strike}</b></td><td class="put">${pe.toFixed(1)}</td><td><button class="buy" onclick="buyOpt('${under} ${strike} PE',${pe.toFixed(1)})">BUY</button></td></tr>`; } document.getElementById('chain').innerHTML=html; }
-function buyOpt(name,prem){ let cost=prem*25; if(cost>bal) return alert('Low Balance!'); bal-=cost; positions.push({name,prem,cost}); localStorage.setItem('tm3_bal',bal); localStorage.setItem('tm3_pos',JSON.stringify(positions)); updateBal(); alert('Bought '+name+' @ '+prem+' | Cost '+cost.toFixed(0)); }
-function loadHeat(){ let s=[['RELIANCE',2.4],['TCS',-1.2],['HDFC',1.8],['INFY',-0.8],['ICICI',3.1],['SBIN',-2.0],['TATA',4.5],['ADANI',-3.2],['TITAN',1.1]]; document.getElementById('heatbox').innerHTML=s.map(x=>`<div style="background:${x[1]>=0?'#0a5c36':'#7a1a1a'};padding:14px;text-align:center;border-radius:8px;font-weight:800">${x[0]}<br>${x[1]}%</div>`).join(''); }
-function loadPort(){ document.getElementById('portList').innerHTML=positions.length?positions.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222"><b>${p.name}</b><span>${p.prem} <button onclick="sellPos(${i})" style="background:#ff1744;border:none;color:#fff;padding:5px 10px;border-radius:6px">SELL</button></span></div>`).join(''):'<p style="color:#888">No positions yet. Buy from Options Chain.</p>'; }
-function sellPos(i){ let p=positions[i]; bal+=p.cost + (Math.random()*40-10); positions.splice(i,1); localStorage.setItem('tm3_bal',bal); localStorage.setItem('tm3_pos',JSON.stringify(positions)); updateBal(); loadPort(); }
-function updateBal(){ document.getElementById('bal').innerText='$'+Math.floor(bal).toLocaleString('en-US'); document.getElementById('bal2').innerText='$'+Math.floor(bal).toLocaleString('en-US'); document.getElementById('pos').innerText='Positions: '+positions.length; }
-function resetAll(){bal=100000;positions=[];localStorage.setItem('tm3_bal',bal);localStorage.setItem('tm3_pos','[]');updateBal();loadPort();alert('Account Reset Done');}
+loadTV('NSE:NIFTY');
+function show(id,el){['opt','trade','port'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active'); if(id=='port') loadPort(); if(id=='trade') loadStockList();}
+async function fetchPrice(){ try{ if(under=='BTC'||under=='ETH'||under=='SOL'){ let s=under+'USDT'; let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+s); let d=await r.json(); underPrice=parseFloat(d.price); } else { let r=await fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ENSEI'); let d=await r.json(); let p=d.chart.result[0].meta.regularMarketPrice; if(p){ if(under=='BANKNIFTY') p=p*2.1; if(under=='SENSEX') p=p*3.3; if(under=='FINNIFTY') p=p*1.05; underPrice=p; } } }catch(e){} document.getElementById('underPrice').innerText=(under=='BTC'||under=='ETH'||under=='SOL'?'$ ':'Rs ')+underPrice.toLocaleString('en-IN',{maximumFractionDigits:2}); document.getElementById('underName').innerText=under; document.getElementById('lotTxt').innerText=lot; buildChain(); }
+function setUnder(u,s,l,p,el){under=u;step=s;lot=l;underPrice=p;let box=el.parentElement; box.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');fetchPrice();}
+function buildChain(){ let atm=Math.round(underPrice/step)*step; let html=''; for(let i=-5;i<=5;i++){let strike=atm+i*step; let dist=Math.abs(underPrice-strike); let ce,pe,cur=under=='BTC'||under=='ETH'||under=='SOL'?1:1; if(under=='BTC'||under=='ETH'||under=='SOL'){ if(i<0){ce=(120+dist*0.08).toFixed(1);pe=(8+Math.random()*6).toFixed(1)} else if(i>0){pe=(120+dist*0.08).toFixed(1);ce=(8+Math.random()*6).toFixed(1)} else {ce=95;pe=95} } else { if(i<0){ce=(110+dist*0.35).toFixed(1);pe=(10+Math.random()*8).toFixed(1)} else if(i>0){pe=(110+dist*0.35).toFixed(1);ce=(10+Math.random()*8).toFixed(1)} else {ce=98.5;pe=98.5} }
+html+=`<tr class="${i==0?'atm':''}"><td><button class="buy" onclick="buyOpt('${under} ${strike} CE',${ce})">BUY CE</button></td><td class="call">${ce}</td><td><b>${strike.toLocaleString('en-IN')}</b> ${i==0?'(ATM)':''}</td><td class="put">${pe}</td><td><button class="buy" style="background:#ff1744" onclick="buyOpt('${under} ${strike} PE',${pe})">BUY PE</button></td></tr>`; } document.getElementById('chain').innerHTML=html; }
+function buyOpt(name,prem){ let lots=parseInt(document.getElementById('lots').value||1); let mult = (under=='BTC'||under=='ETH'||under=='SOL')? lot*1000 : lot; let cost=prem*mult*lots/ (under=='BTC'||under=='ETH'||under=='SOL'?100:1); if(under=='BTC'||under=='ETH'||under=='SOL') cost=prem*lots*10; else cost=prem*lot*lots; if(cost>bal) return alert('Low Balance! Need Rs '+cost.toFixed(0)); bal-=cost; positions.push({name,prem,cost,qty:lots,type:'OPTION'}); localStorage.setItem('tm_both_bal',bal); localStorage.setItem('tm_both_pos',JSON.stringify(positions)); updateBal(); alert('Bought '+name+' x '+lots+' @ '+prem); }
+function buyStock(){ let s=document.getElementById('stockSel').value; let q=parseInt(document.getElementById('qty').value||1); let price=Math.floor(500+Math.random()*2000); let cost=price*q; if(cost>bal) return alert('Low Balance'); bal-=cost; positions.push({name:s+' STOCK',prem:price,cost,qty:q,type:'STOCK'}); localStorage.setItem('tm_both_bal',bal); localStorage.setItem('tm_both_pos',JSON.stringify(positions)); updateBal(); loadStockList(); alert('Bought '+s+' x '+q+' @ Rs '+price); }
+function loadStockList(){ document.getElementById('stockList').innerHTML='<b>Your Positions:</b><br>'+ (positions.length?positions.map((p,i)=>p.name+' - '+p.prem+' | Qty '+p.qty+' <button class="sellBtn" onclick="sellPos('+i+')">SELL</button><br>').join(''):'No positions yet'); }
+function loadPort(){ document.getElementById('portList').innerHTML=positions.length?positions.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222"><b>${p.name}</b><span>${p.prem} x ${p.qty} <button class="sellBtn" onclick="sellPos(${i})">SELL</button></span></div>`).join(''):'<p style="color:#888">No positions yet. Buy from Options Chain.</p>'; }
+function sellPos(i){ let p=positions[i]; let ret=p.cost*(1+(Math.random()*0.2-0.08)); bal+=ret; positions.splice(i,1); localStorage.setItem('tm_both_bal',bal); localStorage.setItem('tm_both_pos',JSON.stringify(positions)); updateBal(); loadPort(); loadStockList(); alert('Sold! Got Rs '+ret.toFixed(0)); }
+function updateBal(){ document.getElementById('bal').innerText='Rs '+Math.floor(bal).toLocaleString('en-IN'); document.getElementById('bal2').innerText='Rs '+Math.floor(bal).toLocaleString('en-IN'); document.getElementById('pos').innerText='Positions: '+positions.length; }
+function resetAll(){bal=100000;positions=[];localStorage.setItem('tm_both_bal',bal);localStorage.setItem('tm_both_pos','[]');updateBal();loadPort();alert('Account Reset Done');}
 updateBal();fetchPrice();setInterval(fetchPrice,30000);
 </script></body></html>
-
-
-
-
 
